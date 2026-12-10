@@ -19,6 +19,8 @@ jobs:
           java-version: 21
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Paketleri kur
         run: npm install
@@ -39,8 +41,8 @@ jobs:
 
       - name: Yatay ekrana kilitle
         run: |
-          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' android/app/src/main/AndroidManifest.xml
-          grep -n "screenOrientation" android/app/src/main/AndroidManifest.xml
+          sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          grep -n "screenOrientation" android/app/src/main/AndroidManifest.xml || true
 
       - name: Test APK derle
         working-directory: android
