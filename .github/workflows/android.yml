@@ -44,6 +44,50 @@ jobs:
           sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           grep -n "screenOrientation" android/app/src/main/AndroidManifest.xml || true
 
+      - name: Cubuklari tekrar gizle
+        run: |
+          F=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
+          P=$(grep -m1 '^package ' "$F")
+          cat > "$F" <<JAVA
+          $P
+
+          import android.os.Bundle;
+          import android.view.View;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            private void gizle() {
+              View v = getWindow().getDecorView();
+              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+              WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), v);
+              c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              c.hide(WindowInsetsCompat.Type.systemBars());
+            }
+            @Override
+            public void onCreate(Bundle b) {
+              super.onCreate(b);
+              gizle();
+              final View v = getWindow().getDecorView();
+              v.setOnApplyWindowInsetsListener((x, ins) -> {
+                if (WindowInsetsCompat.toWindowInsetsCompat(ins).isVisible(WindowInsetsCompat.Type.systemBars())) {
+                  v.postDelayed(() -> gizle(), 2500);
+                }
+                return x.onApplyWindowInsets(ins);
+              });
+            }
+            @Override
+            public void onWindowFocusChanged(boolean f) {
+              super.onWindowFocusChanged(f);
+              if (f) gizle();
+            }
+          }
+          JAVA
+          sed -i 's/^          //' "$F"
+          cat "$F" | head -n 8
+
       - name: Test APK derle
         working-directory: android
         run: |
