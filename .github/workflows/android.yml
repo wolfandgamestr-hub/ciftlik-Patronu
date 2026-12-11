@@ -23,7 +23,12 @@ jobs:
           packages: platform-tools
 
       - name: Paketleri kur
-        run: npm install
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));delete p.dependencies['@capacitor-firebase/authentication'];delete p.dependencies['@capacitor-firebase/firestore'];fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
+          npm install
+          node pick.js
+          npm install --legacy-peer-deps $(cat picked.txt | tr -d '"')
+          ls node_modules/@capacitor-firebase
 
       - name: Oyun dosyasini hazirla
         run: |
