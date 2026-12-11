@@ -1,0 +1,29 @@
+name: Tani
+
+on:
+  workflow_dispatch:
+
+jobs:
+  tani:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bilgileri yazdir
+        run: |
+          echo "=== Anahtar parmak izi (debug.keystore)"
+          keytool -list -v -keystore debug.keystore -storepass android | grep -E "SHA1|SHA-1" || true
+          for f in google-services*.json; do
+            echo "=== Dosya: $f"
+            python3 - "$f" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          print("proje:", d.get("project_info", {}).get("project_id"))
+          for c in d.get("client", []):
+              print("uygulama:", c["client_info"]["android_client_info"]["package_name"], c["client_info"]["mobilesdk_app_id"])
+              oc = c.get("oauth_client", [])
+              print("  oauth_client sayisi:", len(oc))
+              for o in oc:
+                  ai = o.get("android_info", {})
+                  print("   tip", o.get("client_type"), "paket", ai.get("package_name"), "hash", ai.get("certificate_hash"), "id", str(o.get("client_id"))[:18])
+          PY
+          done
