@@ -8,6 +8,10 @@
   "plugins": {
     "SystemBars": {
       "hidden": true
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": ["google.com"]
     }
   }
 }
