@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "759675817424",
+    "project_id": "ciftlik-patronu",
+    "storage_bucket": "ciftlik-patronu.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759675817424:android:19d3430680156eaffe7dd5",
+        "android_client_info": {
+          "package_name": "com.wolfandgames.ciftlikpatronu"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "759675817424-5i63pt272mepemtmbo39itcembn796js.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wolfandgames.ciftlikpatronu",
+            "certificate_hash": "48fdb44af9cf0089c589ace5bc5dcbe4007f7005"
+          }
+        },
+        {
+          "client_id": "759675817424-jkiubv5vp7s0utmek3bqj9lj2dd78kp3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcvDH9sbv8cdcFkdgQVee-rLkifu-y2PY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "759675817424-jkiubv5vp7s0utmek3bqj9lj2dd78kp3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
