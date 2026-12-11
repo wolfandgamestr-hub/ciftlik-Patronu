@@ -108,6 +108,18 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: APK imza ve ayar kontrolu
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          echo "=== APK imzasi"
+          $AS verify --print-certs $APK | grep -i -E "SHA-1|SHA-256" || true
+          echo "=== Dosyadaki Firebase ayari"
+          grep -E "default_web_client_id|google_app_id|project_id" android/app/build/generated/res/google-services/debug/values/values.xml || true
+          echo "=== Kullanilan json"
+          ls -la android/app/google-services.json
+          grep -c '"client_type": 1' android/app/google-services.json || true
+
       - name: APK dosyasini yukle
         uses: actions/upload-artifact@v4
         with:
