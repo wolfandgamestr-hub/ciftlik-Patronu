@@ -1,0 +1,140 @@
+name: Play yayin paketi
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Paketleri kur
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));delete p.dependencies['@capacitor-firebase/authentication'];delete p.dependencies['@capacitor-firebase/firestore'];fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
+          npm install
+          node pick.js
+          npm install --legacy-peer-deps $(cat picked.txt | tr -d '"')
+          ls node_modules/@capacitor-firebase
+
+      - name: Oyun dosyasini hazirla
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Android projesini olustur
+        run: npx cap add android
+
+      - name: Ikonlari uret
+        run: |
+          mkdir -p assets
+          cp icon.png assets/icon.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#7cc0ec' --iconBackgroundColorDark '#7cc0ec'
+
+      - name: Yatay ekrana kilitle
+        run: |
+          sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          grep -n "screenOrientation" android/app/src/main/AndroidManifest.xml || true
+
+      - name: Cubuklari tekrar gizle
+        run: |
+          F=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
+          P=$(grep -m1 '^package ' "$F")
+          cat > "$F" <<JAVA
+          $P
+
+          import android.os.Bundle;
+          import android.view.View;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            private void gizle() {
+              View v = getWindow().getDecorView();
+              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+              WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), v);
+              c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              c.hide(WindowInsetsCompat.Type.systemBars());
+            }
+            @Override
+            public void onCreate(Bundle b) {
+              super.onCreate(b);
+              gizle();
+              final View v = getWindow().getDecorView();
+              v.setOnApplyWindowInsetsListener((x, ins) -> {
+                if (WindowInsetsCompat.toWindowInsetsCompat(ins).isVisible(WindowInsetsCompat.Type.systemBars())) {
+                  v.postDelayed(() -> gizle(), 2500);
+                }
+                return x.onApplyWindowInsets(ins);
+              });
+            }
+            @Override
+            public void onWindowFocusChanged(boolean f) {
+              super.onWindowFocusChanged(f);
+              if (f) gizle();
+            }
+          }
+          JAVA
+          sed -i 's/^          //' "$F"
+          cat "$F" | head -n 8
+
+      - name: Yayin imzasi ve Firebase dosyasi
+        env:
+          KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          VC: ${{ github.run_number }}
+        run: |
+          test -n "$KS_B64" || { echo "HATA: UPLOAD_KEYSTORE_B64 gizli degeri yok"; exit 1; }
+          test -n "$KS_PASS" || { echo "HATA: UPLOAD_STORE_PASSWORD gizli degeri yok"; exit 1; }
+          echo "$KS_B64" | base64 -d > android/app/upload.keystore
+          keytool -list -keystore android/app/upload.keystore -storepass "$KS_PASS" | head -n 6
+          python3 - <<'PY'
+          import re
+          p='android/app/build.gradle'
+          s=open(p).read()
+          s=s.replace('release {','release {\n            signingConfig signingConfigs.release',1)
+          sc='android {\n    signingConfigs {\n        release {\n            storeFile file("upload.keystore")\n            storePassword System.getenv("UPLOAD_STORE_PASSWORD")\n            keyAlias "upload"\n            keyPassword System.getenv("UPLOAD_KEY_PASSWORD")\n        }\n    }'
+          s=s.replace('android {',sc,1)
+          open(p,'w').write(s)
+          PY
+          sed -i "s/versionCode 1/versionCode $VC/" android/app/build.gradle
+          grep -n "versionCode\|versionName\|signingConfig" android/app/build.gradle
+          if [ -f "google-services (1).json" ]; then cp "google-services (1).json" android/app/google-services.json; else cp google-services.json android/app/google-services.json; fi
+          sed -i '0,/^ext *{/s//ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+
+      - name: Yayin paketi (AAB) derle
+        working-directory: android
+        env:
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Paket imza kontrolu
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          ls -la $AAB
+          keytool -printcert -jarfile $AAB | grep -E "SHA1|SHA256" || true
+
+      - name: Yayin paketini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ciftlik-patronu-play-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
