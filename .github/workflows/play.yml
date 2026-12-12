@@ -111,8 +111,12 @@ jobs:
           s=s.replace('release {','release {\n            signingConfig signingConfigs.release',1)
           sc='android {\n    signingConfigs {\n        release {\n            storeFile file("upload.keystore")\n            storePassword System.getenv("UPLOAD_STORE_PASSWORD")\n            keyAlias "upload"\n            keyPassword System.getenv("UPLOAD_KEY_PASSWORD")\n        }\n    }'
           s=s.replace('android {',sc,1)
+          s=re.sub(r'minifyEnabled\s+true','minifyEnabled false',s)
+          s=re.sub(r'shrinkResources\s+true','shrinkResources false',s)
           open(p,'w').write(s)
+          open('android/app/proguard-rules.pro','a').write('\n-dontwarn **\n')
           PY
+          grep -n "minify\|shrink" android/app/build.gradle || true
           sed -i "s/versionCode 1/versionCode $VC/" android/app/build.gradle
           grep -n "versionCode\|versionName\|signingConfig" android/app/build.gradle
           if [ -f "google-services (1).json" ]; then cp "google-services (1).json" android/app/google-services.json; else cp google-services.json android/app/google-services.json; fi
