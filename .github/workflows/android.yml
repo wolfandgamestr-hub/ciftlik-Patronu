@@ -97,6 +97,9 @@ jobs:
         run: |
           mkdir -p ~/.android
           cp debug.keystore ~/.android/debug.keystore
+          cp debug.keystore android/app/debug.keystore
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' android/app/build.gradle
+          grep -n "signingConfigs" -A8 android/app/build.gradle | head -n 14
           if [ -f "google-services (1).json" ]; then cp "google-services (1).json" android/app/google-services.json; else cp google-services.json android/app/google-services.json; fi
           sed -i '0,/^ext *{/s//ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
           grep -n "rgcfaIncludeGoogle" android/variables.gradle
@@ -115,7 +118,7 @@ jobs:
           echo "=== APK imzasi"
           $AS verify --print-certs $APK | grep -i -E "SHA-1|SHA-256" || true
           echo "=== Dosyadaki Firebase ayari"
-          grep -E "default_web_client_id|google_app_id|project_id" android/app/build/generated/res/google-services/debug/values/values.xml || true
+          find android/app/build -path "*google-services*" -name values.xml | head -n 1 | xargs grep -E "default_web_client_id|google_app_id" || true
           echo "=== Kullanilan json"
           ls -la android/app/google-services.json
           grep -c '"client_type": 1' android/app/google-services.json || true
