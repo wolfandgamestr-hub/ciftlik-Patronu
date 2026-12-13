@@ -12,7 +12,36 @@
           "package_name": "com.wolfandgames.ciftlikpatronu"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "759675817424-2r0reb7mpo8fqaofcrhus8apv7cnrt1m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wolfandgames.ciftlikpatronu",
+            "certificate_hash": "003c69cda8325655bed3b8515ce600a3cf4aabbd"
+          }
+        },
+        {
+          "client_id": "759675817424-5i63pt272mepemtmbo39itcembn796js.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wolfandgames.ciftlikpatronu",
+            "certificate_hash": "48fdb44af9cf0089c589ace5bc5dcbe4007f7005"
+          }
+        },
+        {
+          "client_id": "759675817424-r7ik1c6gs10nq6cgh6dpbeb129q8l03q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.wolfandgames.ciftlikpatronu",
+            "certificate_hash": "0d7cd18005bc19f127fb9ff1b5209737b7c93f9d"
+          }
+        },
+        {
+          "client_id": "759675817424-jkiubv5vp7s0utmek3bqj9lj2dd78kp3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBcvDH9sbv8cdcFkdgQVee-rLkifu-y2PY"
@@ -20,7 +49,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "759675817424-jkiubv5vp7s0utmek3bqj9lj2dd78kp3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
