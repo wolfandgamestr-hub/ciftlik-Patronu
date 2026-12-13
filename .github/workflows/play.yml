@@ -75,6 +75,7 @@ jobs:
             public void onCreate(Bundle b) {
               super.onCreate(b);
               gizle();
+              getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
               final View v = getWindow().getDecorView();
               v.setOnApplyWindowInsetsListener((x, ins) -> {
                 if (WindowInsetsCompat.toWindowInsetsCompat(ins).isVisible(WindowInsetsCompat.Type.systemBars())) {
